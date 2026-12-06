@@ -13,10 +13,12 @@ import {
  * Admin-editable content is stored as one JSON file. Anything the admin has
  * not saved yet falls back to the defaults in /data.
  *
- * - On Vercel (BLOB_READ_WRITE_TOKEN set): the file lives in Vercel Blob.
- * - Locally (no token): the file lives in data/store/content.json.
+ * - On Vercel (a Blob store is connected, which sets BLOB_READ_WRITE_TOKEN
+ *   or BLOB_STORE_ID): the file lives in Vercel Blob.
+ * - Locally (neither set): the file lives in data/store/content.json.
  */
-export const isBlobStorage = () => Boolean(process.env.BLOB_READ_WRITE_TOKEN);
+export const isBlobStorage = () =>
+  Boolean(process.env.BLOB_READ_WRITE_TOKEN || process.env.BLOB_STORE_ID);
 const BLOB_PATH = "content/content.json";
 
 const STORE_DIR = path.join(process.cwd(), "data", "store");
