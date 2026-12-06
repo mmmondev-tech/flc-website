@@ -1,6 +1,7 @@
 import { promises as fs } from "fs";
 import path from "path";
 import { cache } from "react";
+import { get, put } from "@vercel/blob";
 import { classes as defaultClasses, type SchoolClass } from "@/data/site-data";
 import {
   defaultSiteContent,
@@ -9,13 +10,15 @@ import {
 } from "@/data/site-content";
 
 /**
- * Admin-editable content is stored as JSON on disk. Anything the admin has not
- * saved yet falls back to the defaults in /data.
+ * Admin-editable content is stored as one JSON file. Anything the admin has
+ * not saved yet falls back to the defaults in /data.
  *
- * NOTE: this needs a server with a writable, persistent filesystem
- * (e.g. `next start` on a VPS). On serverless hosts such as Vercel the file
- * system is read-only/ephemeral — swap this module for a database there.
+ * - On Vercel (BLOB_READ_WRITE_TOKEN set): the file lives in Vercel Blob.
+ * - Locally (no token): the file lives in data/store/content.json.
  */
+export const isBlobStorage = () => Boolean(process.env.BLOB_READ_WRITE_TOKEN);
+const BLOB_PATH = "content/content.json";
+
 const STORE_DIR = path.join(process.cwd(), "data", "store");
 const STORE_FILE = path.join(STORE_DIR, "content.json");
 
@@ -30,6 +33,14 @@ type StoredContent = {
 };
 
 async function readRaw(): Promise<StoredContent> {
+  if (isBlobStorage()) {
+    // Read straight from storage (not the CDN) so a save shows up at once.
+    // Errors are thrown on purpose: a failed read during a deploy must fail
+    // the build instead of quietly publishing the default content.
+    const result = await get(BLOB_PATH, { access: "public", useCache: false });
+    if (!result || result.statusCode !== 200) return {};
+    return JSON.parse(await new Response(result.stream).text()) as StoredContent;
+  }
   try {
     return JSON.parse(await fs.readFile(STORE_FILE, "utf8")) as StoredContent;
   } catch (error) {
@@ -53,6 +64,16 @@ async function readStore(): Promise<EditableContent> {
 }
 
 async function writeRaw(content: StoredContent) {
+  if (isBlobStorage()) {
+    await put(BLOB_PATH, JSON.stringify(content, null, 2), {
+      access: "public",
+      addRandomSuffix: false,
+      allowOverwrite: true,
+      contentType: "application/json",
+      cacheControlMaxAge: 60,
+    });
+    return;
+  }
   await fs.mkdir(STORE_DIR, { recursive: true });
   // Write to a temp file then rename, so a crash never leaves half a file.
   const tmp = `${STORE_FILE}.${process.pid}.${Date.now()}.tmp`;

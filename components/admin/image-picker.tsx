@@ -25,7 +25,34 @@ export function ImageLibrary({
 }
 
 const label = (src: string) =>
-  src.startsWith("/uploads/") ? `Uploaded · ${src.slice(9)}` : src.replace("/images/", "");
+  src.startsWith("/uploads/") || src.startsWith("https://")
+    ? `Uploaded · ${src.split("/").pop()}`
+    : src.replace("/images/", "");
+
+const MAX_UPLOAD_BYTES = 4 * 1024 * 1024;
+const MAX_SIDE = 2400;
+
+/**
+ * Phone photos are often bigger than the 4 MB upload limit, so large images
+ * are scaled down to at most 2400px and saved as JPEG before uploading.
+ */
+async function shrinkImage(file: File): Promise<Blob> {
+  if (file.size <= MAX_UPLOAD_BYTES) return file;
+  const bitmap = await createImageBitmap(file);
+  const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(bitmap.width * scale);
+  canvas.height = Math.round(bitmap.height * scale);
+  canvas.getContext("2d")!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  bitmap.close();
+  for (const quality of [0.85, 0.75, 0.6]) {
+    const blob = await new Promise<Blob | null>((resolve) =>
+      canvas.toBlob(resolve, "image/jpeg", quality),
+    );
+    if (blob && blob.size <= MAX_UPLOAD_BYTES) return blob;
+  }
+  throw new Error("too large");
+}
 
 export function ImagePicker({
   name,
@@ -49,13 +76,16 @@ export function ImagePicker({
 
   function upload(file: File) {
     setError("");
-    if (file.size > 5 * 1024 * 1024) {
-      setError("Image is too large. Please use a file under 5 MB.");
-      return;
-    }
-    const formData = new FormData();
-    formData.append("file", file);
     startUpload(async () => {
+      let image: Blob;
+      try {
+        image = await shrinkImage(file);
+      } catch {
+        setError("This image could not be prepared for upload. Please try a smaller JPG or PNG.");
+        return;
+      }
+      const formData = new FormData();
+      formData.append("file", image, file.name);
       try {
         const result = await uploadImageAction(formData);
         if (result.url) {

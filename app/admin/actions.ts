@@ -3,6 +3,7 @@
 import { randomBytes } from "crypto";
 import { promises as fs } from "fs";
 import path from "path";
+import { put } from "@vercel/blob";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import {
@@ -18,6 +19,7 @@ import {
   saveContact,
   saveSiteFields,
 } from "@/lib/content-store";
+import { isBlobStorage } from "@/lib/content-store";
 import { UPLOAD_DIR, isSiteImage } from "@/lib/images";
 import { normalizeMessengerLink } from "@/lib/messenger";
 import type { SchoolClass } from "@/data/site-data";
@@ -200,7 +202,9 @@ export async function deleteClassAction(formData: FormData) {
 
 // ---------- Image upload ----------
 
-const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
+// Vercel rejects request bodies over 4.5 MB, so keep uploads under 4 MB.
+// The admin's browser shrinks bigger photos before sending them.
+const MAX_UPLOAD_BYTES = 4 * 1024 * 1024;
 
 /** Detects the real image type from the file's first bytes (not its name). */
 function detectImageType(bytes: Uint8Array): string | null {
@@ -227,7 +231,7 @@ export async function uploadImageAction(formData: FormData): Promise<UploadResul
     return { error: "Please choose an image file." };
   }
   if (file.size > MAX_UPLOAD_BYTES) {
-    return { error: "Image is too large. Please use a file under 5 MB." };
+    return { error: "Image is too large. Please use a file under 4 MB." };
   }
 
   const bytes = new Uint8Array(await file.arrayBuffer());
@@ -235,6 +239,14 @@ export async function uploadImageAction(formData: FormData): Promise<UploadResul
   if (!ext) return { error: "Only JPG, PNG, WebP or GIF images can be uploaded." };
 
   const name = `${Date.now()}-${randomBytes(4).toString("hex")}.${ext}`;
+  if (isBlobStorage()) {
+    const blob = await put(`uploads/${name}`, Buffer.from(bytes), {
+      access: "public",
+      addRandomSuffix: false,
+      contentType: ext === "jpg" ? "image/jpeg" : `image/${ext}`,
+    });
+    return { url: blob.url };
+  }
   await fs.mkdir(UPLOAD_DIR, { recursive: true });
   await fs.writeFile(path.join(UPLOAD_DIR, name), bytes);
   return { url: `/uploads/${name}` };

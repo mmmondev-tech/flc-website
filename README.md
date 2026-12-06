@@ -44,10 +44,15 @@ Visit `/admin` to edit the **home page** (hero text and photos), **about** text,
    and `ADMIN_SESSION_SECRET` (generate with `openssl rand -base64 32`).
 2. Restart the server and sign in at `/admin/login`.
 
-Edits are saved to `data/store/content.json` (git-ignored). Until the first save,
-the defaults in `data/site-data.ts` and `data/site-content.ts` are used.
-This needs a host with a persistent, writable disk (e.g. `npm run build && npm start`
-on a VPS). Serverless hosts like Vercel can't keep files — use a database there.
-Photos are picked from `public/images/` or uploaded in the dashboard (JPG/PNG/WebP/GIF,
-max 5 MB). Uploads are saved to `data/uploads/` (git-ignored) and served at `/uploads/...`.
-Back up `data/store/` and `data/uploads/` on the server — they hold everything the admin edits.
+Until the first save, the defaults in `data/site-data.ts` and `data/site-content.ts` are used.
+Photos are picked from `public/images/` or uploaded in the dashboard (JPG/PNG/WebP/GIF;
+large photos are shrunk in the browser to fit the 4 MB limit).
+
+**Where edits are stored**
+
+- **On Vercel:** in [Vercel Blob](https://vercel.com/docs/vercel-blob). In the Vercel project,
+  open **Storage → Create → Blob**, connect it to the project (this adds
+  `BLOB_READ_WRITE_TOKEN`), then redeploy. Content is saved as `content/content.json`
+  and photos under `uploads/` in the Blob store.
+- **Locally** (no `BLOB_READ_WRITE_TOKEN`): content goes to `data/store/content.json`
+  and photos to `data/uploads/` (both git-ignored), served at `/uploads/...`.
