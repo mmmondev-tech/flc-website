@@ -1,11 +1,11 @@
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { PageHero } from "@/components/page-hero";
-import { MailIcon, MapPinIcon, PhoneIcon, SendIcon } from "@/components/icons";
-import { defaultSiteContent } from "@/data/site-content";
+import { ChatIcon, MailIcon, MapPinIcon, PhoneIcon, SendIcon } from "@/components/icons";
+import { getContact } from "@/lib/content-store";
 
-export default function ContactPage() {
-  const { contact } = defaultSiteContent;
+export default async function ContactPage() {
+  const contact = await getContact();
   const phones = contact.phone.split(",").map((phone) => phone.trim());
   const mapQuery = encodeURIComponent(contact.address);
 
@@ -48,11 +48,18 @@ export default function ContactPage() {
         </a>
       ),
     },
-    {
-      icon: SendIcon,
-      label: "Telegram",
-      body: <p className="font-semibold text-brand-900">{contact.telegram}</p>,
-    },
+    contact.messengerUrl
+      ? {
+          icon: ChatIcon,
+          label: "Messenger",
+          body: <p>Ask us anything about classes, fees and enrollment.</p>,
+          action: { href: contact.messengerUrl, text: "Chat on Messenger" },
+        }
+      : {
+          icon: SendIcon,
+          label: "Telegram",
+          body: <p className="font-semibold text-brand-900">{contact.telegram}</p>,
+        },
   ];
 
   return (

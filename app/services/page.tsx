@@ -5,10 +5,10 @@ import { SiteFooter } from "@/components/site-footer";
 import { PageHero, SectionHeading } from "@/components/page-hero";
 import { ProgramCards } from "@/components/program-cards";
 import { ArrowRightIcon } from "@/components/icons";
-import { defaultSiteContent } from "@/data/site-content";
+import { getSiteContent } from "@/lib/content-store";
 
-export default function ServicesPage() {
-  const content = defaultSiteContent;
+export default async function ServicesPage() {
+  const content = await getSiteContent();
 
   return (
     <main className="min-h-screen">

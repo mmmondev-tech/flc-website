@@ -2,9 +2,10 @@ import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { PageHero, SectionHeading } from "@/components/page-hero";
 import { ClassCard } from "@/components/class-card";
-import { classes } from "@/data/site-data";
+import { getClasses } from "@/lib/content-store";
 
-export default function ClassesPage() {
+export default async function ClassesPage() {
+  const classes = await getClasses();
   const ongoingClasses = classes.filter((item) => item.status === "ongoing");
   const upcomingClasses = classes.filter((item) => item.status === "upcoming");
 

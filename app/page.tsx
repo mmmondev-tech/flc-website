@@ -15,8 +15,7 @@ import {
   UsersIcon,
   VideoIcon,
 } from "@/components/icons";
-import { classes } from "@/data/site-data";
-import { defaultSiteContent } from "@/data/site-content";
+import { getContent } from "@/lib/content-store";
 
 const highlights = [
   {
@@ -41,8 +40,22 @@ const highlights = [
   },
 ];
 
-export default function Home() {
-  const content = defaultSiteContent;
+/** Renders the title with the highlighted words in gold italic. */
+function HeroTitle({ title, highlight }: { title: string; highlight: string }) {
+  const at = highlight ? title.indexOf(highlight) : -1;
+  if (at < 0) return <>{title}</>;
+  return (
+    <>
+      {title.slice(0, at)}
+      <span className="italic text-gold-400">{highlight}</span>
+      {title.slice(at + highlight.length)}
+    </>
+  );
+}
+
+export default async function Home() {
+  const { classes, site: content } = await getContent();
+  const [heroA, heroB, heroC, heroD] = content.heroImages;
   const phones = content.contact.phone.split(",").map((phone) => phone.trim());
 
   return (
@@ -68,9 +81,7 @@ export default function Home() {
               Future Learning Center · Yangon
             </p>
             <h1 className="mt-6 font-display text-[2.6rem] font-semibold leading-[1.05] sm:text-6xl">
-              Nurturing learners,{" "}
-              <span className="italic text-gold-400">building English</span>{" "}
-              confidence
+              <HeroTitle title={content.heroTitle} highlight={content.heroHighlight} />
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-8 text-slate-200">
               {content.heroSubtitle}
@@ -105,7 +116,7 @@ export default function Home() {
             <div className="grid grid-cols-5 grid-rows-[repeat(6,52px)] gap-3 sm:grid-rows-[repeat(6,64px)]">
               <div className="relative col-span-3 row-span-4 overflow-hidden rounded-3xl ring-1 ring-white/15">
                 <Image
-                  src="/images/gallery/class-celebration.jpg"
+                  src={heroA}
                   alt="FLC students and teachers together in class"
                   fill
                   priority
@@ -115,7 +126,7 @@ export default function Home() {
               </div>
               <div className="relative col-span-2 row-span-3 overflow-hidden rounded-3xl ring-1 ring-white/15">
                 <Image
-                  src="/images/gallery/young-learners-celebration.jpg"
+                  src={heroB}
                   alt="Young learners at FLC"
                   fill
                   priority
@@ -125,8 +136,8 @@ export default function Home() {
               </div>
               <div className="relative col-span-2 row-span-3 overflow-hidden rounded-3xl ring-1 ring-white/15">
                 <Image
-                  src="/images/gallery/sports-day.jpg"
-                  alt="FLC sports day"
+                  src={heroC}
+                  alt="FLC students"
                   fill
                   sizes="(min-width: 1024px) 20vw, 40vw"
                   className="object-cover"
@@ -134,8 +145,8 @@ export default function Home() {
               </div>
               <div className="relative col-span-3 row-span-2 overflow-hidden rounded-3xl ring-1 ring-white/15">
                 <Image
-                  src="/images/gallery/riverside-trip.jpg"
-                  alt="FLC students on a riverside trip"
+                  src={heroD}
+                  alt="FLC students on a school trip"
                   fill
                   sizes="(min-width: 1024px) 30vw, 60vw"
                   className="object-cover"

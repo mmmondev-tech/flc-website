@@ -2,10 +2,10 @@ import Image from "next/image";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { PageHero } from "@/components/page-hero";
-import { defaultSiteContent } from "@/data/site-content";
+import { getSiteContent } from "@/lib/content-store";
 
-export default function TeachersPage() {
-  const content = defaultSiteContent;
+export default async function TeachersPage() {
+  const content = await getSiteContent();
 
   return (
     <main className="min-h-screen">
@@ -20,9 +20,9 @@ export default function TeachersPage() {
 
       <section className="mx-auto max-w-6xl px-5 py-20 md:px-6 md:py-24">
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-          {content.teachers.map((teacher) => (
+          {content.teachers.map((teacher, index) => (
             <article
-              key={teacher.name}
+              key={index}
               className="group overflow-hidden rounded-3xl border border-sand bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-brand-900/10"
             >
               <div className="relative aspect-[4/5] overflow-hidden bg-linear-to-b from-brand-100 to-brand-50">

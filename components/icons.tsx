@@ -106,6 +106,13 @@ export const SendIcon = (p: IconProps) => (
   </Base>
 );
 
+export const ChatIcon = (p: IconProps) => (
+  <Base {...p}>
+    <path d="M12 3c5 0 9 3.6 9 8.1s-4 8.1-9 8.1c-1 0-2-.1-2.9-.4L4.5 21l1.2-3.7C4 15.9 3 13.6 3 11.1 3 6.6 7 3 12 3z" />
+    <path d="M8 12.5l2.8-3 2.4 2 2.8-3" />
+  </Base>
+);
+
 export const MenuIcon = (p: IconProps) => (
   <Base {...p}>
     <path d="M4 7h16M4 12h16M4 17h16" />

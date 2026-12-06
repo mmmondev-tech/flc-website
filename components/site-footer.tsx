@@ -1,11 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
-import { defaultSiteContent } from "@/data/site-content";
+import { getContact } from "@/lib/content-store";
 import { navLinks } from "@/data/site-data";
-import { MailIcon, MapPinIcon, PhoneIcon, SendIcon } from "@/components/icons";
+import { ChatIcon, MailIcon, MapPinIcon, PhoneIcon, SendIcon } from "@/components/icons";
 
-export function SiteFooter() {
-  const { contact } = defaultSiteContent;
+export async function SiteFooter() {
+  const contact = await getContact();
   const phones = contact.phone.split(",").map((phone) => phone.trim());
 
   return (
@@ -83,6 +83,19 @@ export function SiteFooter() {
                 {contact.email}
               </a>
             </li>
+            {contact.messengerUrl ? (
+              <li className="flex gap-3">
+                <ChatIcon className="mt-0.5 h-5 w-5 shrink-0 text-gold-400" />
+                <a
+                  href={contact.messengerUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-gold-400"
+                >
+                  Chat on Messenger
+                </a>
+              </li>
+            ) : null}
             <li className="flex gap-3">
               <SendIcon className="mt-0.5 h-5 w-5 shrink-0 text-gold-400" />
               <span>Telegram: {contact.telegram}</span>

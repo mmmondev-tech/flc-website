@@ -10,7 +10,7 @@ export function PhotoGallery({ photos }: { photos: GalleryPhoto[] }) {
     <div className="grid auto-rows-[160px] grid-cols-2 gap-3 md:auto-rows-[200px] md:grid-cols-4 md:gap-4">
       {photos.map((photo, index) => (
         <figure
-          key={photo.src}
+          key={`${index}-${photo.src}`}
           className={`group relative overflow-hidden rounded-2xl bg-brand-100 ${
             index === 0 ? "col-span-2 row-span-2" : ""
           } ${index === 3 ? "col-span-2" : ""}`}

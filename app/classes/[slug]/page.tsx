@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ClassDetailTabs } from "@/components/class-detail-tabs";
+import { EnrollButton } from "@/components/enroll-button";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { StatusBadge } from "@/components/class-card";
@@ -12,14 +13,14 @@ import {
   PhoneIcon,
   BookIcon,
 } from "@/components/icons";
-import { classes } from "@/data/site-data";
-import { defaultSiteContent } from "@/data/site-content";
+import { getClasses, getContent } from "@/lib/content-store";
 
 type Params = {
   slug: string;
 };
 
-export function generateStaticParams() {
+export async function generateStaticParams() {
+  const classes = await getClasses();
   return classes.map((item) => ({ slug: item.slug }));
 }
 
@@ -29,13 +30,15 @@ export default async function ClassDetailPage({
   params: Promise<Params>;
 }) {
   const { slug } = await params;
+  const { classes, site } = await getContent();
+  const { contact } = site;
   const item = classes.find((classItem) => classItem.slug === slug);
 
   if (!item) {
     notFound();
   }
 
-  const phones = defaultSiteContent.contact.phone
+  const phones = contact.phone
     .split(",")
     .map((phone) => phone.trim());
 
@@ -98,11 +101,18 @@ export default async function ClassDetailPage({
               How to join this class
             </h2>
             <ol className="mt-6 grid gap-4 sm:grid-cols-3">
-              {[
-                "Click Enroll Now",
-                "Complete the payment",
-                "Send the screenshot to admin via Telegram or WhatsApp",
-              ].map((step, index) => (
+              {(contact.messengerUrl
+                ? [
+                    "Click Enroll Now and message us on Messenger — ask anything about the class",
+                    "Complete the payment to one of the accounts in the Payment tab",
+                    "Send the payment screenshot in the same Messenger chat",
+                  ]
+                : [
+                    "Call or message us to ask about the class",
+                    "Complete the payment to one of the accounts in the Payment tab",
+                    "Send the payment screenshot to our admin",
+                  ]
+              ).map((step, index) => (
                 <li key={step} className="rounded-2xl bg-brand-50/70 p-5">
                   <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-brand-900 font-display font-semibold text-gold-400">
                     {index + 1}
@@ -144,12 +154,12 @@ export default async function ClassDetailPage({
               ))}
             </dl>
 
-            <a
-              href="#join"
-              className="mt-6 flex justify-center rounded-full bg-gold-500 px-4 py-3.5 text-sm font-bold text-brand-950 shadow-lg shadow-gold-500/20 transition hover:bg-gold-400"
-            >
-              Enroll Now
-            </a>
+            <EnrollButton
+              messengerUrl={contact.messengerUrl}
+              classTitle={item.title}
+              startDate={item.startDate}
+              schedule={item.schedule}
+            />
             <div className="mt-4 space-y-1 text-center text-sm text-slate-500">
               <p>Questions? Call us</p>
               {phones.map((phone) => (

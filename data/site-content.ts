@@ -16,6 +16,8 @@ export type EditableContact = {
   phone: string;
   email: string;
   telegram: string;
+  /** Facebook page chat link, e.g. https://m.me/flceducation (empty = not set). */
+  messengerUrl: string;
 };
 
 export type GalleryPhoto = {
@@ -42,6 +44,10 @@ export type Program = {
 
 export type SiteContent = {
   heroTitle: string;
+  /** Part of heroTitle shown in gold italic (optional). */
+  heroHighlight: string;
+  /** Four photos in the home page hero collage. */
+  heroImages: string[];
   heroSubtitle: string;
   aboutTitle: string;
   aboutParagraphOne: string;
@@ -57,7 +63,14 @@ export type SiteContent = {
 };
 
 export const defaultSiteContent: SiteContent = {
-  heroTitle: "Nurturing Learners, Building English Confidence",
+  heroTitle: "Nurturing learners, building English confidence",
+  heroHighlight: "building English",
+  heroImages: [
+    "/images/gallery/class-celebration.jpg",
+    "/images/gallery/young-learners-celebration.jpg",
+    "/images/gallery/sports-day.jpg",
+    "/images/gallery/riverside-trip.jpg",
+  ],
   heroSubtitle:
     "Practical English for young learners, teens and adults in Hledan, Yangon — learn in our classrooms five days a week, in small private groups, or live on Zoom.",
   aboutTitle: "About FLC Education",
@@ -117,6 +130,7 @@ export const defaultSiteContent: SiteContent = {
     phone: "09 519 5131, 09 789 877 165",
     email: "flceducation92@gmail.com",
     telegram: "FLC Messenger",
+    messengerUrl: "",
   },
   programsIntro:
     "အင်္ဂလိပ်ဘာသာစကားကို ကျောင်းတက်နေရသလို အချိန်ပြည့်လေ့လာလေ့ကျင့်ချင်သူများအတွက် FLC Education မှ သင်တန်းအစီအစဉ်များကို အောက်ပါအတိုင်း တက်ရောက်နိုင်ပါသည်။",

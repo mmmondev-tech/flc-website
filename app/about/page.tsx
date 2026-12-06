@@ -4,10 +4,10 @@ import { SiteFooter } from "@/components/site-footer";
 import { PageHero, SectionHeading } from "@/components/page-hero";
 import { PhotoGallery } from "@/components/photo-gallery";
 import { CheckIcon, SparkleIcon } from "@/components/icons";
-import { defaultSiteContent } from "@/data/site-content";
+import { getSiteContent } from "@/lib/content-store";
 
-export default function AboutPage() {
-  const content = defaultSiteContent;
+export default async function AboutPage() {
+  const content = await getSiteContent();
 
   return (
     <main className="min-h-screen">
